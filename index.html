@@ -187,7 +187,7 @@ const acts=[
  {id:"a4",t:"Nico spielt Fußball im Schnee",s:"Fußballspielen, Rennen",w:220},
  {id:"a5",t:"Lukas rennt die Schultreppe hoch",s:"Treppenrennen (Protokoll)",w:400},
  {id:"a6",t:"Nico fährt mit dem Rennrad einen Berg hinauf",s:"Rennradfahren am Berg",w:500},
- {id:"a7",t:"Ein Pferd zieht den Pferdeschlitten",s:"1 Pferdestärke / 1 PS",w:735}
+ {id:"a7",t:"Ein Pferd zieht den Pferdeschlitten",s:"1 PS",w:735}
 ];
 const order=["a4","a7","a1","a6","a3","a5","a2"];
 const max=735;
@@ -196,8 +196,8 @@ const steps=[
  {id:"s2",q:"2. Berechne die Hubarbeit für ein Dach.",u:"Nm",v:12000,sol:"W = F_G · h = 1 200 N · 10 m = 12 000 Nm"},
  {id:"s3",q:"3. Berechne die Hubarbeit für alle Häuser.",u:"Nm",v:96e9,sol:"W = 12 000 Nm · 8 000 000 = 96 000 000 000 Nm (96 Milliarden Newtonmeter)"},
  {id:"s4",q:"4. Rechne die Zeit von 12 Stunden in Sekunden um.",u:"s",v:43200,sol:"t = 12 · 60 · 60 s = 43 200 s"},
- {id:"s5",q:"5. Berechne die Leistung des Weihnachtsmanns.",u:"W",v:2222222,sol:"P = W : t = 96 000 000 000 Nm : 43 200 s ≈ 2 222 222 W, also etwa 2,2 Millionen Watt"},
- {id:"s6",q:"6. Wie viele Pferde (je 735 W) bräuchte man für diese Leistung?",u:"Pferde",v:3024,sol:"2 222 222 W : 735 W = 3 023,43 also benötigt man 3 024 Pferde"}
+ {id:"s5",q:"5. Berechne die Leistung des Weihnachtsmanns. Runde auf zwei Nachkommastellen.",u:"W",v:2222222.22,near:"Fast! Gib das Ergebnis auf zwei Nachkommastellen genau an.",sol:"P = W : t = 96 000 000 000 Nm : 43 200 s ≈ 2 222 222,22 W, also etwa 2,2 Millionen Watt"},
+ {id:"s6",q:"6. Wie viele Pferde (je 735 W) bräuchte man für diese Leistung? Gib eine ganze Zahl an.",u:"Pferde",v:3024,near:"Fast! Es gibt nur ganze Pferde. Überlege, ob deine Anzahl für die Leistung ausreicht und ob es auch mit weniger geht.",sol:"2 222 222,22 W : 735 W ≈ 3 023,43, also benötigt man 3 024 Pferde"}
 ];
 const fmt=n=>n.toLocaleString("de-DE");
 const $=i=>document.getElementById(i);
@@ -244,7 +244,15 @@ $("check").addEventListener("click",()=>{
 });
 $("reset").addEventListener("click",()=>{st.place={};st.sel=null;st.checked=false;$("msg").textContent="";draw()});
 
-function parse(s){s=String(s).replace(/\s|\./g,"").replace(",",".");const n=parseFloat(s);return isNaN(n)?null:n}
+// erlaubt: 2222222,22 | 2 222 222,22 | 2.222.222,22 | 2222222.22
+function parse(s){
+ s=String(s).replace(/\s/g,"");
+ if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");
+ s=s.replace(",",".");
+ return /^\d+(\.\d+)?$/.test(s)?Number(s):null;
+}
+// nur der exakte Wert zählt (winziger Spielraum nur für die Computer-Rundung)
+function right(s,n){return n!=null&&Math.abs(n-s.v)<1e-6}
 function drawSteps(){
  if($("steps").dataset.built)return;
  $("steps").dataset.built=1;
@@ -253,10 +261,10 @@ function drawSteps(){
 }
 function checkStep(id){
  const s=steps.find(x=>x.id===id),n=parse($(id).value),box=$("b-"+id),fb=$("f-"+id);
- const ok=n!=null&&Math.abs(n-s.v)<=s.v*0.02;
+ const ok=right(s,n),near=!ok&&n!=null&&s.near&&Math.abs(n-s.v)<=2;
  box.className="step "+(ok?"ok":"bad");fb.className="fb "+(ok?"ok":"bad");
- fb.textContent=n==null?"Gib eine Zahl ein.":ok?"Richtig!":"Noch nicht. Prüfe Formel, Einheiten und die Anzahl der Nullen.";
- if(steps.every(x=>{const v=parse($(x.id).value);return v!=null&&Math.abs(v-x.v)<=x.v*0.02}))showPunch();
+ fb.textContent=n==null?"Gib nur die Zahl ein, ohne Einheit.":ok?"Richtig!":near?s.near:"Noch nicht. Prüfe Formel, Einheiten und die Anzahl der Nullen.";
+ if(steps.every(x=>right(x,parse($(x.id).value))))showPunch();
 }
 function showPunch(){
  const p=$("punch");p.hidden=false;
@@ -267,7 +275,7 @@ $("steps").addEventListener("click",e=>{
  if(k)checkStep(k);
  if(l){const el=$("l-"+l);el.hidden=!el.hidden}
 });
-$("steps").addEventListener("input",e=>{if(e.target.id){st.inp[e.target.id]=e.target.value;window.claude?.hot?.snapshot?.(()=>({place:st.place,inp:st.inp,checked:st.checked}))}});
+$("steps").addEventListener("input",e=>{if(e.target.id){st.inp[e.target.id]=e.target.value;$("b-"+e.target.id).className="step";$("f-"+e.target.id).textContent="";window.claude?.hot?.snapshot?.(()=>({place:st.place,inp:st.inp,checked:st.checked}))}});
 
 function start(d){
  if(d&&d.place){st.place=d.place;st.inp=d.inp||{};st.checked=!!d.checked}
