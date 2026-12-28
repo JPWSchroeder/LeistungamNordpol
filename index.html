@@ -67,7 +67,6 @@ table{border-collapse:collapse;width:100%;margin-top:18px;background:var(--snow)
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:15px;color:var(--mute)}
 td.w{font-weight:700;white-space:nowrap}
-.mini{height:12px;border-radius:6px;background:var(--red)}
 .lead{max-width:68ch;margin:.6em 0 0}
 
 /* santa */
@@ -123,9 +122,9 @@ svg{width:100%;height:auto;display:block;border-radius:16px}
 <section id="heft" class="band" hidden>
  <div class="wrap">
   <h2>Für deinen Hefter</h2>
-  <p class="lead">Übertrage die Tabelle. Je anstrengender eine Tätigkeit ist, desto mehr Arbeit verrichtet der Körper in der gleichen Zeit.</p>
+  <p class="lead">Übertrage die <b>Tabelle</b> in deinen Hefter. Die konkreten Situationen (grau) musst du nicht mit abschreiben.</p>
   <div class="scroll"><table id="tbl">
-   <thead><tr><th>Tätigkeit</th><th>Mechanische Leistung</th><th style="width:40%">Vergleich</th></tr></thead>
+   <thead><tr><th>Tätigkeit</th><th>Leistung</th></tr></thead>
    <tbody></tbody>
   </table></div>
   <p class="lead">Zusätzlich gilt: Allein um zu leben (atmen, Herzschlag, Körperwärme), setzt ein Erwachsener ständig etwa 100 W um. Das nennt man Grundumsatz.</p>
@@ -135,7 +134,7 @@ svg{width:100%;height:auto;display:block;border-radius:16px}
 <section id="santa" class="band">
  <div class="wrap">
   <h2>Welche Leistung braucht der Weihnachtsmann?</h2>
-  <p class="lead">In der Heiligen Nacht klettert der Weihnachtsmann auf jedes Dach, um die Geschenke durch den Schornstein zu bringen. Wir berechnen nur seine Hubarbeit für das Hochklettern.</p>
+  <p class="lead">In der Heiligen Nacht klettert der Weihnachtsmann auf jedes Dach, um die Geschenke durch den Schornstein zu bringen. Aber wie viel Arbeit und Leistung verrichtet er dabei? Betrachtet wird nur seine Hubarbeit für das Hochklettern.</p>
   <div class="sgrid">
    <div>
     <svg viewBox="0 0 600 360" role="img" aria-label="Weihnachtsmann klettert in der Nacht auf ein 10 Meter hohes Hausdach">
@@ -188,7 +187,7 @@ const acts=[
  {id:"a4",t:"Nico spielt Fußball im Schnee",s:"Fußballspielen, Rennen",w:220},
  {id:"a5",t:"Lukas rennt die Schultreppe hoch",s:"Treppenrennen (Protokoll)",w:400},
  {id:"a6",t:"Nico fährt mit dem Rennrad einen Berg hinauf",s:"Rennradfahren am Berg",w:500},
- {id:"a7",t:"Ein Pferd zieht den Pferdeschlitten",s:"1 PS",w:735}
+ {id:"a7",t:"Ein Pferd zieht den Pferdeschlitten",s:"1 Pferdestärke / 1 PS",w:735}
 ];
 const order=["a4","a7","a1","a6","a3","a5","a2"];
 const max=735;
@@ -198,7 +197,7 @@ const steps=[
  {id:"s3",q:"3. Berechne die Hubarbeit für alle Häuser.",u:"Nm",v:96e9,sol:"W = 12 000 Nm · 8 000 000 = 96 000 000 000 Nm (96 Milliarden Newtonmeter)"},
  {id:"s4",q:"4. Rechne die Zeit von 12 Stunden in Sekunden um.",u:"s",v:43200,sol:"t = 12 · 60 · 60 s = 43 200 s"},
  {id:"s5",q:"5. Berechne die Leistung des Weihnachtsmanns.",u:"W",v:2222222,sol:"P = W : t = 96 000 000 000 Nm : 43 200 s ≈ 2 222 222 W, also etwa 2,2 Millionen Watt"},
- {id:"s6",q:"6. Wie viele Pferde (je 735 W) bräuchte man für diese Leistung?",u:"Pferde",v:3023,sol:"2 222 222 W : 735 W ≈ 3 023, also rund 3 000 Pferde"}
+ {id:"s6",q:"6. Wie viele Pferde (je 735 W) bräuchte man für diese Leistung?",u:"Pferde",v:3024,sol:"2 222 222 W : 735 W = 3 023,43 also benötigt man 3 024 Pferde"}
 ];
 const fmt=n=>n.toLocaleString("de-DE");
 const $=i=>document.getElementById(i);
@@ -218,7 +217,7 @@ function draw(){
  const done=acts.every(a=>st.place[a.w]===a.id);
  $("heft").hidden=!done;
  if(done){
-  $("tbl").tBodies[0].innerHTML=acts.map(a=>`<tr><td>${a.s}<br><small style="color:var(--mute)">${a.t}</small></td><td class="w">ca. ${a.w} W</td><td><div class="mini" style="width:${a.w/max*100}%"></div></td></tr>`).join("");
+  $("tbl").tBodies[0].innerHTML=acts.map(a=>`<tr><td>${a.s}<br><small style="color:var(--mute)">${a.t}</small></td><td class="w">ca. ${a.w} W</td></tr>`).join("");
  }
  drawSteps();
  window.claude?.hot?.snapshot?.(()=>({place:st.place,inp:st.inp,checked:st.checked}));
